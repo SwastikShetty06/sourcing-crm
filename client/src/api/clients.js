@@ -11,6 +11,10 @@ export function getClients(params = {}) {
   return http.get(`/clients${qs ? `?${qs}` : ''}`);
 }
 
+export function getProjectNames() {
+  return http.get('/clients/projects');
+}
+
 export function getClient(id) {
   return http.get(`/clients/${id}`);
 }

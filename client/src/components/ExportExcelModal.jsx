@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download, RotateCcw, X, CheckSquare, Square, FileSpreadsheet } from 'lucide-react';
-import { getClients } from '../api/clients';
+import { getClients, getProjectNames } from '../api/clients';
 import { getLookups } from '../api/lookups';
 import {
   EXPORT_COLUMNS,
@@ -89,6 +89,12 @@ export function ExportExcelModal({
     enabled: isOpen
   });
 
+  const { data: dbProjects = [] } = useQuery({
+    queryKey: ['client-projects'],
+    queryFn: getProjectNames,
+    enabled: isOpen
+  });
+
   // Fetch matching clients for preview & export
   const queryParams = {
     status: statuses.join(','),
@@ -117,16 +123,16 @@ export function ExportExcelModal({
   const clients = data?.clients || [];
   const total = data?.total ?? clients.length;
 
-  // Distinct project names for datalist suggestions
+  // Distinct project names from DB + current results
   const projectSuggestions = useMemo(() => {
-    const set = new Set();
+    const set = new Set(dbProjects);
     clients.forEach(c => {
       if (c.projectName && c.projectName.trim()) {
         set.add(c.projectName.trim());
       }
     });
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [clients]);
+  }, [dbProjects, clients]);
 
   const activeColumns = useMemo(() => {
     const selectedSet = new Set(selectedColumns);
@@ -357,23 +363,20 @@ export function ExportExcelModal({
               {/* Project Name */}
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label" htmlFor="export-filter-project">Project name</label>
-                <input
+                <select
                   id="export-filter-project"
-                  type="text"
-                  list="export-project-suggestions"
-                  className="form-input"
-                  placeholder="All projects (type to filter)..."
+                  className="form-select"
                   value={projectName}
                   onChange={e => {
                     setProjectName(e.target.value);
                     setPreviewPage(1);
                   }}
-                />
-                <datalist id="export-project-suggestions">
+                >
+                  <option value="">All projects</option>
                   {projectSuggestions.map(name => (
-                    <option key={name} value={name} />
+                    <option key={name} value={name}>{name}</option>
                   ))}
-                </datalist>
+                </select>
               </div>
             </div>
           </div>
