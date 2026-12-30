@@ -113,6 +113,7 @@ router.get('/', async (req, res, next) => {
       cp,
       caller,
       salesManager,
+      projectName,
       from,
       to,
       createdBy,
@@ -128,12 +129,24 @@ router.get('/', async (req, res, next) => {
       filter.createdBy = createdBy;
     }
 
-    if (status) filter.status = status;
-    if (leadSource) filter.leadSource = leadSource;
+    if (status) {
+      const statuses = String(status).split(',').map(s => s.trim()).filter(Boolean);
+      if (statuses.length === 1) filter.status = statuses[0];
+      else if (statuses.length > 1) filter.status = { $in: statuses };
+    }
+    if (leadSource) {
+      const sources = String(leadSource).split(',').map(s => s.trim()).filter(Boolean);
+      if (sources.length === 1) filter.leadSource = sources[0];
+      else if (sources.length > 1) filter.leadSource = { $in: sources };
+    }
     if (cpFirm) filter.cpFirm = cpFirm;
     if (cp) filter.cp = cp;
     if (caller) filter.caller = caller;
     if (salesManager) filter.lastSalesManager = salesManager;
+    if (projectName && projectName.trim()) {
+      const escapedProject = escapeRegex(projectName.trim());
+      filter.projectName = new RegExp(escapedProject, 'i');
+    }
 
     if (from || to) {
       filter.lastInteractionAt = {};
@@ -152,7 +165,7 @@ router.get('/', async (req, res, next) => {
     }
 
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 25));
+    const limitNum = Math.max(1, Math.min(5000, parseInt(limit, 10) || 25));
     const skip = (pageNum - 1) * limitNum;
 
     const sortDirection = sortOrder === 'asc' ? 1 : -1;

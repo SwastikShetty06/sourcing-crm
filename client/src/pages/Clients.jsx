@@ -9,7 +9,7 @@ import { Table } from '../components/Table';
 import { StatusChip } from '../components/StatusChip';
 import { LoadingState } from '../components/LoadingState';
 import { formatDate } from '../lib/format';
-import { exportClientsToExcel } from '../lib/exportExcel';
+import { ExportExcelModal } from '../components/ExportExcelModal';
 import { Download, PlusCircle, Search, RotateCcw, SlidersHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
 
 export function Clients() {
@@ -31,7 +31,7 @@ export function Clients() {
   const [sortBy, setSortBy] = useState('lastInteractionAt');
   const [sortOrder, setSortOrder] = useState('desc');
   const [page, setPage] = useState(1);
-  const [isExporting, setIsExporting] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const limit = 25;
 
@@ -108,33 +108,6 @@ export function Clients() {
     setSortBy('lastInteractionAt');
     setSortOrder('desc');
     setPage(1);
-  }
-
-  async function handleExportExcel() {
-    try {
-      setIsExporting(true);
-      const exportData = await getClients({
-        q,
-        status,
-        leadSource,
-        cpFirm,
-        cp,
-        caller,
-        salesManager,
-        from,
-        to,
-        createdBy,
-        page: 1,
-        limit: 5000
-      });
-
-      const recordsToExport = exportData?.clients || [];
-      exportClientsToExcel(recordsToExport, 'Sourcing_CRM_Clients.csv');
-    } catch (err) {
-      alert(err.message || 'Failed to export client data.');
-    } finally {
-      setIsExporting(false);
-    }
   }
 
   function renderSource(c) {
@@ -229,12 +202,11 @@ export function Clients() {
           <button
             type="button"
             className="btn btn-secondary btn-small"
-            onClick={handleExportExcel}
-            disabled={isExporting || total === 0}
-            title="Download records in Excel / CSV format"
+            onClick={() => setShowExportModal(true)}
+            title="Preview, filter, and choose columns for Excel export"
           >
             <Download size={14} strokeWidth={1.5} />
-            <span>{isExporting ? 'Exporting...' : 'Export to Excel'}</span>
+            <span>Export to Excel</span>
           </button>
 
           <Link to="/clients/new" className="btn btn-primary btn-small">
@@ -535,6 +507,25 @@ export function Clients() {
           )}
         </>
       )}
+
+      <ExportExcelModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        initialFilters={{
+          q,
+          status,
+          leadSource,
+          cpFirm,
+          cp,
+          caller,
+          salesManager,
+          from,
+          to,
+          createdBy,
+          sortBy,
+          sortOrder
+        }}
+      />
     </div>
   );
 }
