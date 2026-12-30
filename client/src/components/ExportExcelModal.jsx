@@ -9,6 +9,7 @@ import {
   exportClientsToExcel
 } from '../lib/exportExcel';
 import { LoadingState } from './LoadingState';
+import { UiSelect } from './UiSelect';
 
 const STATUS_OPTIONS = [
   { value: 'booked', label: 'Booked' },
@@ -303,81 +304,53 @@ export function ExportExcelModal({
               </div>
 
               {/* CP Firm */}
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" htmlFor="export-filter-firm">CP Firm</label>
-                <select
-                  id="export-filter-firm"
-                  className="form-select"
-                  value={cpFirm}
-                  onChange={e => {
-                    setCpFirm(e.target.value);
-                    setCp('');
-                    setPreviewPage(1);
-                  }}
-                >
-                  <option value="">All CP firms</option>
-                  {firms.map(f => (
-                    <option key={f.id} value={f.id}>{f.name}</option>
-                  ))}
-                </select>
-              </div>
+              <UiSelect
+                label="CP Firm"
+                clearLabel="All CP firms"
+                options={firms.map(f => ({ value: f.id, label: f.name }))}
+                value={cpFirm}
+                onChange={val => {
+                  setCpFirm(val);
+                  setCp('');
+                  setPreviewPage(1);
+                }}
+              />
 
               {/* Name of the CP */}
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" htmlFor="export-filter-cp">Name of the CP</label>
-                <select
-                  id="export-filter-cp"
-                  className="form-select"
-                  value={cp}
-                  onChange={e => {
-                    setCp(e.target.value);
-                    setPreviewPage(1);
-                  }}
-                >
-                  <option value="">{cpFirm ? 'All CPs in firm' : 'All CPs'}</option>
-                  {cps.map(p => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
-              </div>
+              <UiSelect
+                label="Name of the CP"
+                clearLabel={cpFirm ? 'All CPs in firm' : 'All CPs'}
+                options={cps.map(p => ({ value: p.id, label: p.name }))}
+                value={cp}
+                onChange={val => {
+                  setCp(val);
+                  setPreviewPage(1);
+                }}
+              />
 
               {/* Sales Manager */}
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" htmlFor="export-filter-sm">Sales manager</label>
-                <select
-                  id="export-filter-sm"
-                  className="form-select"
-                  value={salesManager}
-                  onChange={e => {
-                    setSalesManager(e.target.value);
-                    setPreviewPage(1);
-                  }}
-                >
-                  <option value="">All sales managers</option>
-                  {salesManagers.map(sm => (
-                    <option key={sm.id} value={sm.id}>{sm.name}</option>
-                  ))}
-                </select>
-              </div>
+              <UiSelect
+                label="Sales manager"
+                clearLabel="All sales managers"
+                options={salesManagers.map(sm => ({ value: sm.id, label: sm.name }))}
+                value={salesManager}
+                onChange={val => {
+                  setSalesManager(val);
+                  setPreviewPage(1);
+                }}
+              />
 
               {/* Project Name */}
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label className="form-label" htmlFor="export-filter-project">Project name</label>
-                <select
-                  id="export-filter-project"
-                  className="form-select"
-                  value={projectName}
-                  onChange={e => {
-                    setProjectName(e.target.value);
-                    setPreviewPage(1);
-                  }}
-                >
-                  <option value="">All projects</option>
-                  {projectSuggestions.map(name => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
-              </div>
+              <UiSelect
+                label="Project name"
+                clearLabel="All projects"
+                options={projectSuggestions}
+                value={projectName}
+                onChange={val => {
+                  setProjectName(val);
+                  setPreviewPage(1);
+                }}
+              />
             </div>
           </div>
 

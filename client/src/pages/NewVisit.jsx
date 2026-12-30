@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient, getProjectNames } from '../api/clients';
 import { SourceSegment } from '../components/SourceSegment';
 import { CreatableSelect } from '../components/CreatableSelect';
+import { UiSelect } from '../components/UiSelect';
 
 export function NewVisit() {
   const navigate = useNavigate();
@@ -13,7 +14,6 @@ export function NewVisit() {
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [projectName, setProjectName] = useState('');
-  const [isAddingNewProject, setIsAddingNewProject] = useState(false);
 
   const { data: projectOptions = [] } = useQuery({
     queryKey: ['client-projects'],
@@ -188,50 +188,15 @@ export function NewVisit() {
               )}
             </div>
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="projectNameSelect">
-                Project or site visited
-              </label>
-              <select
-                id="projectNameSelect"
-                className="form-select"
-                value={isAddingNewProject ? '__new__' : projectName}
-                onChange={e => {
-                  const val = e.target.value;
-                  if (val === '__new__') {
-                    setIsAddingNewProject(true);
-                    setProjectName('');
-                  } else {
-                    setIsAddingNewProject(false);
-                    setProjectName(val);
-                  }
-                }}
-              >
-                <option value="">Select project...</option>
-                {projectOptions.map(name => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-                <option value="__new__">+ Add new project...</option>
-              </select>
-
-              {isAddingNewProject && (
-                <input
-                  id="projectName"
-                  type="text"
-                  className="form-input"
-                  style={{ marginTop: 'var(--space-8)' }}
-                  placeholder="Enter new project name..."
-                  maxLength={80}
-                  value={projectName}
-                  onChange={e => setProjectName(e.target.value)}
-                  autoFocus
-                />
-              )}
-
-              {fieldErrors.projectName && (
-                <span className="form-error">{fieldErrors.projectName}</span>
-              )}
-            </div>
+            <UiSelect
+              label="Project or site visited"
+              options={projectOptions}
+              value={projectName}
+              onChange={setProjectName}
+              placeholder="Select or add project"
+              allowCreate
+              error={fieldErrors.projectName}
+            />
           </div>
         </div>
 

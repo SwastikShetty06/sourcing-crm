@@ -1095,6 +1095,39 @@
   background-color: var(--paper);
 }
 
+.ui-select-chevron {
+  position: absolute;
+  right: 10px;
+  color: var(--muted);
+  pointer-events: none;
+  transition: transform 150ms ease;
+}
+
+.ui-select-chevron.open {
+  transform: rotate(180deg);
+}
+
+.ui-select-clear-btn {
+  position: absolute;
+  right: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.ui-select-clear-btn:hover {
+  color: var(--ink);
+  background-color: var(--paper);
+}
+
 /* Timeline */
 .timeline-list {
   display: flex;
@@ -1457,6 +1490,10 @@
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: var(--space-12);
   align-items: end;
+}
+
+.export-filters-grid .form-group {
+  margin-bottom: 0;
 }
 
 .export-pill-group {
