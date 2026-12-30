@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
-import { createClient } from '../api/clients';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createClient, getProjectNames } from '../api/clients';
 import { SourceSegment } from '../components/SourceSegment';
 import { CreatableSelect } from '../components/CreatableSelect';
 
@@ -13,6 +13,12 @@ export function NewVisit() {
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
   const [projectName, setProjectName] = useState('');
+  const [isAddingNewProject, setIsAddingNewProject] = useState(false);
+
+  const { data: projectOptions = [] } = useQuery({
+    queryKey: ['client-projects'],
+    queryFn: getProjectNames
+  });
 
   // Source info
   const [leadSource, setLeadSource] = useState('calling');
@@ -120,6 +126,7 @@ export function NewVisit() {
       // Invalidate queries so lookups and client list update
       queryClient.invalidateQueries({ queryKey: ['lookups'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['client-projects'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
 
       navigate(`/clients/${newClient._id}`);
@@ -182,18 +189,45 @@ export function NewVisit() {
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="projectName">
+              <label className="form-label" htmlFor="projectNameSelect">
                 Project or site visited
               </label>
-              <input
-                id="projectName"
-                type="text"
-                className="form-input"
-                placeholder="e.g. Marina Bay Towers"
-                maxLength={80}
-                value={projectName}
-                onChange={e => setProjectName(e.target.value)}
-              />
+              <select
+                id="projectNameSelect"
+                className="form-select"
+                value={isAddingNewProject ? '__new__' : projectName}
+                onChange={e => {
+                  const val = e.target.value;
+                  if (val === '__new__') {
+                    setIsAddingNewProject(true);
+                    setProjectName('');
+                  } else {
+                    setIsAddingNewProject(false);
+                    setProjectName(val);
+                  }
+                }}
+              >
+                <option value="">Select project...</option>
+                {projectOptions.map(name => (
+                  <option key={name} value={name}>{name}</option>
+                ))}
+                <option value="__new__">+ Add new project...</option>
+              </select>
+
+              {isAddingNewProject && (
+                <input
+                  id="projectName"
+                  type="text"
+                  className="form-input"
+                  style={{ marginTop: 'var(--space-8)' }}
+                  placeholder="Enter new project name..."
+                  maxLength={80}
+                  value={projectName}
+                  onChange={e => setProjectName(e.target.value)}
+                  autoFocus
+                />
+              )}
+
               {fieldErrors.projectName && (
                 <span className="form-error">{fieldErrors.projectName}</span>
               )}

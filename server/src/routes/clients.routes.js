@@ -320,6 +320,26 @@ router.post('/', validate(createClientSchema), async (req, res, next) => {
   }
 });
 
+router.get('/projects', async (req, res, next) => {
+  try {
+    const filter = { isArchived: false };
+    if (req.user.role !== 'admin') {
+      filter.createdBy = req.user._id;
+    }
+
+    const raw = await Client.distinct('projectName', filter);
+    const projects = raw
+      .filter(p => typeof p === 'string' && p.trim().length > 0)
+      .map(p => p.trim())
+      .filter((v, i, arr) => arr.findIndex(x => x.toLowerCase() === v.toLowerCase()) === i)
+      .sort((a, b) => a.localeCompare(b));
+
+    res.json(projects);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/:id', async (req, res, next) => {
   try {
     const client = await Client.findOne({ _id: req.params.id, isArchived: false })
